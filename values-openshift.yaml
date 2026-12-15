@@ -1,0 +1,12 @@
+# OpenShift, on top of values.yaml. restricted-v2 assigns each pod a user from the namespace range,
+# so the chart's fsGroup goes. Both images keep what they write group-0 writable.
+apiServer:
+  podSecurityContext: ~
+frontend:
+  podSecurityContext: ~
+
+# OpenShift turns the Ingress into one Route per path, with these annotations copied across.
+ingress:
+  annotations:
+    route.openshift.io/termination: edge
+    haproxy.router.openshift.io/timeout: 5m
