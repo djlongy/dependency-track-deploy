@@ -1,0 +1,57 @@
+# Values for the official chart (oci://ghcr.io/dependencytrack/helm-charts/dependency-track, 2.12.0,
+# Dependency-Track 5.2.3) on any cluster. values-openshift.yaml adds what OpenShift needs.
+# No credential goes in this file: the chart reads them from the Secret `dependency-track`.
+
+image:
+  # Your mirror. Each repository below is <registry>/<repository>, pinned by digest.
+  registry: registry.example.com
+
+database:
+  # optional postgres.yaml serves this name. Point it at your own PostgreSQL instead if you have one.
+  jdbcUrl: "jdbc:postgresql://dependency-track-postgres:5432/dtrack?reWriteBatchedInserts=true"
+  # Mounted as files under /etc/dt/secrets/db/, so the password is in no environment variable,
+  # no Helm value and no `helm get values` output.
+  existingSecret:
+    name: dependency-track
+    usernameKey: username
+    passwordKey: password
+
+# Tokens for GitHub Advisories and OSS Index come from the Secret as DT_SECRET_* variables below,
+# so the chart needs no key encryption key.
+secretManagement:
+  provider: env
+
+apiServer:
+  image:
+    repository: mirror/dependencytrack--apiserver
+    tag: "sha256:d676e488cd25b4d4fc20c0354521ae0a647778da2c8bb81482b8959c32474535"  # 5.2.3
+  extraEnv:
+    - name: DT_SECRET_GITHUB_TOKEN
+      valueFrom:
+        secretKeyRef: {name: dependency-track, key: github_advisories_token, optional: true}
+    - name: DT_SECRET_OSSINDEX_TOKEN
+      valueFrom:
+        secretKeyRef: {name: dependency-track, key: ossindex_token, optional: true}
+  # Behind a proxy: the ConfigMap dependency-track-proxy (README step 3). Absent, no proxy.
+  extraEnvFrom:
+    - configMapRef: {name: dependency-track-proxy, optional: true}
+  web:
+    resources:
+      requests: {cpu: 500m, memory: 2Gi}
+      limits: {memory: 4Gi}
+
+frontend:
+  image:
+    repository: mirror/dependencytrack--frontend
+    tag: "sha256:14520c3742eecb1cb20d76824468264db56c40ead217445ac57a558c68b2d2a3"  # 5.2.3
+  # Empty: the UI calls /api on its own host, which the Ingress sends to the API server.
+  apiBaseUrl: ""
+
+# One host: /api to the API server, the rest to the UI. The mirror's DTRACK_URL is https://<hostname>.
+ingress:
+  enabled: true
+  hostname: dependency-track.apps.example.com
+  annotations:
+    # A large SBOM upload takes longer than most defaults.
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
