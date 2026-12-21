@@ -38,7 +38,14 @@ small manifests the chart does not cover: an optional PostgreSQL and a job that 
    Optional Secret keys: `github_advisories_token` (a GitHub token with no scopes, adds GitHub
    Advisories) and `ossindex_token` (adds the OSS Index analyser).
 4. **Database:** `kubectl -n dependency-track apply -f postgres.yaml`, or set `database.jdbcUrl` in
-   `values.yaml` to your own PostgreSQL, whose user must own the database.
+   `values.yaml` to your own PostgreSQL, whose user must own the database. On Kubernetes (not
+   OpenShift, which assigns the user itself and refuses a fixed one), also run the image's postgres
+   user (70), or the pod fails with `container has runAsNonRoot and image will run as root`:
+
+   ```sh
+   kubectl -n dependency-track patch deploy dependency-track-postgres --type merge \
+     -p '{"spec":{"template":{"spec":{"securityContext":{"runAsUser":70,"runAsGroup":70,"fsGroup":70}}}}}'
+   ```
 5. **Install** (Kubernetes: leave out `-f values-openshift.yaml`):
 
    ```sh
