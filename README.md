@@ -17,7 +17,7 @@ small manifests the chart does not cover: an optional PostgreSQL and a job that 
    docker.io/dependencytrack/apiserver:5.2.3@sha256:d676e488cd25b4d4fc20c0354521ae0a647778da2c8bb81482b8959c32474535 mirror/dependencytrack--apiserver
    docker.io/dependencytrack/frontend:5.2.3@sha256:14520c3742eecb1cb20d76824468264db56c40ead217445ac57a558c68b2d2a3 mirror/dependencytrack--frontend
    docker.io/library/postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67 mirror/library--postgres
-   gcr.io/distroless/python3-debian12:nonroot@sha256:7d1042ce588ab97019fe95c24ffca7bc5a82ccdac572511d5e09bda4435c89c5 mirror/distroless--python3-debian12
+   docker.io/chainguard/python:latest@sha256:7eb1dd3d8c89dddc1d6076cd6e200ee8b25dcbc2e4090ba02845f70f0bb39c5a mirror/chainguard--python
    ```
 
 2. **Edit** `values.yaml`: `image.registry` and `ingress.hostname`. In `postgres.yaml` and
