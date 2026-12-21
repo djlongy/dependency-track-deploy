@@ -1,9 +1,11 @@
-# OpenShift, on top of values.yaml. restricted-v2 assigns each pod a user from the namespace range,
-# so the chart's fsGroup goes. Both images keep what they write group-0 writable.
+# OpenShift: pass after values.yaml (-f values.yaml -f values-openshift.yaml); later files win.
+# restricted-v2 assigns each pod a user from the namespace range, so the chart's default
+# podSecurityContext (a fixed fsGroup) must go. null in a later values file deletes the key.
+# Both images keep what they write group-0 writable.
 apiServer:
-  podSecurityContext: ~
+  podSecurityContext: null  # remove the chart default, let restricted-v2 assign user and group
 frontend:
-  podSecurityContext: ~
+  podSecurityContext: null  # same
 
 # OpenShift turns the Ingress into one Route per path, with these annotations copied across.
 ingress:
